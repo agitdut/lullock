@@ -4,10 +4,10 @@
 export const WIDTH = 1280;
 export const HEIGHT = 720;
 export const CENTER_X = 640;
-export const CENTER_Y = 360;
+export const CENTER_Y = 372;
 
 // The ring the player turns, and the sleeping moon resting inside it.
-export const RING_RADIUS = 252;
+export const RING_RADIUS = 235;
 export const MOON_RADIUS = 132;
 export const PIECE_COUNT = 8;
 
@@ -28,7 +28,10 @@ export const BREATH_CYCLES = 3;
 
 // Each crescent's home slot, as a ring position. The mapping is shuffled on
 // purpose: turning the ring settles one crescent at a time, never all at once.
+// The small jitter per slot keeps every settle angle distinct: with eight
+// evenly spaced slots, two crescents would otherwise always arrive together.
 export const SLOT_FOR_PIECE = [3, 0, 5, 1, 6, 2, 7, 4];
+export const SLOT_JITTER_DEG = [0, 6, -5, 9, -8, 4, -3, 7];
 
 // Soft night palette: low contrast, readable even as the scene darkens.
 export const PALETTE = {

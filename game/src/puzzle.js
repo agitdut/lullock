@@ -5,11 +5,17 @@
 // with a glow and stays, while the ring keeps turning for the rest.
 // There is no wrong move and no way to lose: every turn only ever settles more.
 
-import { PIECE_COUNT, SLOT_FOR_PIECE, SNAP_TOLERANCE } from './config.js';
+import { PIECE_COUNT, SLOT_FOR_PIECE, SLOT_JITTER_DEG, SNAP_TOLERANCE } from './config.js';
 
 function wrapAngle(angle) {
   const twoPi = Math.PI * 2;
   return ((angle + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+}
+
+// The angle of home slot `s` on the ring: evenly spaced, with a small
+// per-slot jitter so no two crescents ever settle on the same turn.
+export function slotAngle(s) {
+  return (s / PIECE_COUNT) * Math.PI * 2 - Math.PI / 2 + (SLOT_JITTER_DEG[s] * Math.PI) / 180;
 }
 
 export function createPuzzle() {
@@ -20,7 +26,7 @@ export function createPuzzle() {
       // Where the crescent starts on the ring.
       baseAngle: (i / PIECE_COUNT) * Math.PI * 2 - Math.PI / 2,
       // Where it belongs: the shuffled slot for this piece.
-      targetAngle: (SLOT_FOR_PIECE[i] / PIECE_COUNT) * Math.PI * 2 - Math.PI / 2,
+      targetAngle: slotAngle(SLOT_FOR_PIECE[i]),
       settled: false,
     });
   }

@@ -8,7 +8,7 @@ import {
   CENTER_X, CENTER_Y, HEIGHT, MOON_RADIUS, PALETTE, PIECE_COUNT,
   RING_RADIUS, WIDTH,
 } from './config.js';
-import { pieceAngle } from './puzzle.js';
+import { pieceAngle, slotAngle } from './puzzle.js';
 
 // Mulberry32 with a fixed seed: the same stars, every run, every machine.
 function mulberry32(seed) {
@@ -97,7 +97,7 @@ function drawCrescent(ctx, x, y, radius, rotation, fill) {
   ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
-  ctx.arc(radius * 0.42, -radius * 0.18, radius * 0.92, 0, Math.PI * 2, true);
+  ctx.arc(radius * 0.55, -radius * 0.2, radius * 0.98, 0, Math.PI * 2, true);
   ctx.fill('evenodd');
   ctx.restore();
 }
@@ -111,7 +111,7 @@ function drawRing(ctx, puzzle, now) {
 
   // Home slots: faint four-point stars waiting for their crescent.
   for (let s = 0; s < PIECE_COUNT; s++) {
-    const angle = (s / PIECE_COUNT) * Math.PI * 2 - Math.PI / 2;
+    const angle = slotAngle(s);
     const x = CENTER_X + Math.cos(angle) * RING_RADIUS;
     const y = CENTER_Y + Math.sin(angle) * RING_RADIUS;
     ctx.strokeStyle = PALETTE.slot;
@@ -144,7 +144,7 @@ function drawRing(ctx, puzzle, now) {
   }
 }
 
-function drawHud(ctx, puzzle, phase) {
+function drawHud(ctx, puzzle, phase, breathView) {
   ctx.textAlign = 'center';
   ctx.fillStyle = PALETTE.text;
   ctx.font = '600 34px Georgia, "Times New Roman", serif';
@@ -154,9 +154,13 @@ function drawHud(ctx, puzzle, phase) {
   if (phase === 'play') {
     ctx.fillText('Turn the ring slowly. Settle each crescent into its star.', CENTER_X, 92);
   } else if (phase === 'breath') {
-    ctx.fillText('All eight crescents are home. Now, breathe.', CENTER_X, 92);
+    // The breathing instruction lives up here, under the title, so it stays
+    // clear of the ring and stays bright: the HUD is drawn after the dimming.
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = 'italic 24px Georgia, "Times New Roman", serif';
+    ctx.fillText(breathView.line, CENTER_X, 96);
   } else {
-    ctx.fillText('Press R to dream again.', CENTER_X, 92);
+    ctx.fillText('All eight crescents are home. Press R to dream again.', CENTER_X, 92);
   }
 
   // Progress as eight small stars along the bottom: lit ones are settled.
@@ -170,7 +174,7 @@ function drawHud(ctx, puzzle, phase) {
   }
 }
 
-function drawBreath(ctx, swell, line) {
+function drawBreath(ctx, swell) {
   const radius = MOON_RADIUS + 26 + swell * 74;
   const halo = ctx.createRadialGradient(CENTER_X, CENTER_Y, radius * 0.4, CENTER_X, CENTER_Y, radius * 1.6);
   halo.addColorStop(0, PALETTE.breathHalo);
@@ -184,11 +188,8 @@ function drawBreath(ctx, swell, line) {
   ctx.beginPath();
   ctx.arc(CENTER_X, CENTER_Y, radius, 0, Math.PI * 2);
   ctx.stroke();
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = 'italic 30px Georgia, "Times New Roman", serif';
-  ctx.fillText(line, CENTER_X, HEIGHT - 84);
+  // The words for the breath are drawn by the HUD, after the dimming, so
+  // they stay readable at the darkest moment of the session.
 }
 
 export function render(ctx, game, now) {
@@ -197,7 +198,7 @@ export function render(ctx, game, now) {
   drawMoon(ctx);
   drawRing(ctx, puzzle, now);
   if (phase === 'breath' || phase === 'done') {
-    drawBreath(ctx, breathView.swell, breathView.line);
+    drawBreath(ctx, breathView.swell);
   }
   // The dimming: a night veil that deepens one step per settled crescent,
   // laid over everything so the whole room darkens together.
@@ -207,5 +208,5 @@ export function render(ctx, game, now) {
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     ctx.globalAlpha = 1;
   }
-  drawHud(ctx, puzzle, phase);
+  drawHud(ctx, puzzle, phase, breathView);
 }
